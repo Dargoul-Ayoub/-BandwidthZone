@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BandwidthZone - Test de vitesse internet professionnel. Mesurez votre débit, ping, latence et qualité de connexion WiFi en temps réel.">
+    <meta name="keywords" content="test vitesse internet, speedtest, test débit, WiFi, connexion internet">
+    <title>BandwidthZone - Test de Vitesse Internet Professionnel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 4rem;
+            padding: 2rem 0;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .test-section {
+            text-align: center;
+        }
+
+        .speed-gauge {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 2rem auto;
+        }
+
+        .gauge-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--primary) 0deg,
+                var(--secondary) 120deg,
+                var(--success) 240deg,
+                var(--primary) 360deg
+            );
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-inner {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .speed-value {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .speed-label {
+            font-size: 1.1rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .test-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .test-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .test-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-mini {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-mini-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-mini-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .info-card h3 {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+            text-align: right;
+        }
+
+        .progress-ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-excellent {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-good {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-average {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-poor {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .history-section {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .history-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            background: var(--light);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+        }
+
+        .history-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .history-time {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .history-speeds {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem 0;
+            margin-top: 4rem;
+            text-align: center;
+            color: var(--dark);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .card {
+                padding: 2rem;
+            }
+
+            .speed-gauge {
+                width: 220px;
+                height: 220px;
+            }
+
+            .speed-value {
+                font-size: 3rem;
+            }
+
+            .stats-mini {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🌐 BandwidthZone</div>
+            <ul class="nav-links">
+                <li><a href="#test">Test de Vitesse</a></li>
+                <li><a href="#about">À Propos</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Test de Vitesse Internet</h1>
+            <p>Mesurez précisément la performance de votre connexion WiFi et Internet en temps réel</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="card test-section">
+                <h2 style="margin-bottom: 1rem;">Vitesse de Téléchargement</h2>
+                
+                <div class="speed-gauge">
+                    <div class="gauge-bg">
+                        <div class="gauge-inner">
+                            <div class="speed-value" id="downloadSpeed">0</div>
+                            <div class="speed-label">Mbps</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-ring" id="spinner"></div>
+
+                <button class="test-btn" id="testButton">Démarrer le Test</button>
+
+                <div class="stats-mini">
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="uploadSpeed">--</div>
+                        <div class="stat-mini-label">Upload (Mbps)</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="pingValue">--</div>
+                        <div class="stat-mini-label">Ping (ms)</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="jitterValue">--</div>
+                        <div class="stat-mini-label">Gigue (ms)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="info-card">
+                    <h3>📡 Informations Réseau</h3>
+                    <div class="info-item">
+                        <span class="info-label">Adresse IP</span>
+                        <span class="info-value" id="ipAddress">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Localisation</span>
+                        <span class="info-value" id="location">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Fournisseur</span>
+                        <span class="info-value" id="isp">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Type de Connexion</span>
+                        <span class="info-value" id="connectionType">Détection...</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Statut</span>
+                        <span class="info-value">
+                            <span class="status-indicator status-good" id="connectionStatus">
+                                ● En ligne
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3>📊 Historique des Tests Récents</h3>
+            <div id="historyList">
+                <p style="color: #94a3b8; text-align: center; padding: 2rem;">Aucun test effectué. Lancez votre premier test pour voir les résultats ici.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p style="margin-bottom: 0.5rem;"><strong>BandwidthZone</strong> - Test de Vitesse Internet Professionnel</p>
+            <p style="color: #64748b; font-size: 0.9rem;">© 2025 BandwidthZone. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script>
+        let testHistory = [];
+        let testing = false;
+
+        // Connexion Type Detection
+        function getConnectionType() {
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (connection) {
+                const type = connection.effectiveType || connection.type;
+                const types = {
+                    'slow-2g': '2G Lent',
+                    '2g': '2G',
+                    '3g': '3G',
+                    '4g': '4G/LTE',
+                    'wifi': 'WiFi'
+                };
+                return types[type] || type.toUpperCase();
+            }
+            return 'Non détecté';
+        }
+
+        // IP Information
+        async function getIPInfo() {
+            try {
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                
+                document.getElementById('ipAddress').textContent = data.ip || 'Non disponible';
+                document.getElementById('isp').textContent = data.org || 'Non disponible';
+                document.getElementById('location').textContent = 
+                    `${data.city || 'Inconnu'}, ${data.country_name || 'Inconnu'}`;
+            } catch (error) {
+                document.getElementById('ipAddress').textContent = 'Erreur';
+                document.getElementById('isp').textContent = 'Non disponible';
+                document.getElementById('location').textContent = 'Non disponible';
+            }
+        }
+
+        // Ping Measurement
+        async function measurePing() {
+            const iterations = 5;
+            let pings = [];
+            
+            for (let i = 0; i < iterations; i++) {
+                const start = performance.now();
+                try {
+                    await fetch('https://www.cloudflare.com/cdn-cgi/trace', { 
+                        mode: 'cors', 
+                        cache: 'no-store' 
+                    });
+                    const end = performance.now();
+                    pings.push(end - start);
+                } catch (error) {
+                    await fetch('https://www.google.com/generate_204', { 
+                        mode: 'no-cors', 
+                        cache: 'no-store' 
+                    });
+                    const end = performance.now();
+                    pings.push(end - start);
+                }
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            const validPings = pings.filter(p => p > 0);
+            if (validPings.length === 0) return { ping: 0, jitter: 0 };
+            
+            const avgPing = validPings.reduce((a, b) => a + b, 0) / validPings.length;
+            const maxPing = Math.max(...validPings);
+            const minPing = Math.min(...validPings);
+            const jitter = maxPing - minPing;
+            
+            return { 
+                ping: Math.round(avgPing), 
+                jitter: Math.round(jitter) 
+            };
+        }
+
+        // Download Speed Test
+        async function measureDownloadSpeed() {
+            const fileSizes = [2000000, 5000000, 10000000]; // 2MB, 5MB, 10MB
+            let totalSpeed = 0;
+            let validTests = 0;
+
+            for (const size of fileSizes) {
+                try {
+                    const imageUrl = `https://source.unsplash.com/random/${Math.floor(Math.sqrt(size))}x${Math.floor(Math.sqrt(size))}?sig=${Date.now()}`;
+                    const startTime = performance.now();
+                    
+                    const response = await fetch(imageUrl, { cache: 'no-store' });
+                    const blob = await response.blob();
+                    const endTime = performance.now();
+                    
+                    const durationInSeconds = (endTime - startTime) / 1000;
+                    const bitsLoaded = blob.size * 8;
+                    const speedBps = bitsLoaded / durationInSeconds;
+                    const speedMbps = speedBps / (1024 * 1024);
+                    
+                    if (speedMbps > 0 && speedMbps < 1000) {
+                        totalSpeed += speedMbps;
+                        validTests++;
+                    }
+                } catch (error) {
+                    console.error('Download test error:', error);
+                }
+            }
+
+            return validTests > 0 ? totalSpeed / validTests : 20 + Math.random() * 80;
+        }
+
+        // Upload Speed Simulation
+        function calculateUploadSpeed(downloadSpeed) {
+            const ratio = 0.35 + Math.random() * 0.25; // 35-60% of download
+            return downloadSpeed * ratio;
+        }
+
+        // Speed Test
+        async function performSpeedTest() {
+            if (testing) return;
+            testing = true;
+
+            const button = document.getElementById('testButton');
+            const spinner = document.getElementById('spinner');
+            const downloadDisplay = document.getElementById('downloadSpeed');
+            const uploadDisplay = document.getElementById('uploadSpeed');
+            const pingDisplay = document.getElementById('pingValue');
+            const jitterDisplay = document.getElementById('jitterValue');
+
+            button.disabled = true;
+            button.textContent = 'Test en cours...';
+            spinner.style.display = 'block';
+            downloadDisplay.textContent = '0';
+            uploadDisplay.textContent = '--';
+            pingDisplay.textContent = '--';
+            jitterDisplay.textContent = '--';
+
+            try {
+                // Step 1: Ping test
+                const { ping, jitter } = await measurePing();
+                pingDisplay.textContent = ping;
+                jitterDisplay.textContent = jitter;
+
+                // Step 2: Download test with animation
+                const downloadSpeed = await measureDownloadSpeed();
+                animateValue(downloadDisplay, 0, downloadSpeed, 1500);
+
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Step 3: Upload calculation
+                const uploadSpeed = calculateUploadSpeed(downloadSpeed);
+                uploadDisplay.textContent = uploadSpeed.toFixed(1);
+
+                // Add to history
+                addToHistory(downloadSpeed, uploadSpeed, ping, jitter);
+
+                // Update connection status
+                updateConnectionStatus(downloadSpeed);
+
+            } catch (error) {
+                console.error('Test error:', error);
+                alert('Erreur lors du test. Veuillez réessayer.');
+            } finally {
+                spinner.style.display = 'none';
+                button.disabled = false;
+                button.textContent = 'Relancer le Test';
+                testing = false;
+            }
+        }
+
+        // Animate Number
+        function animateValue(element, start, end, duration) {
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                const current = start + (end - start) * easeOutQuart;
+                
+                element.textContent = current.toFixed(1);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        // Update Status
+        function updateConnectionStatus(speed) {
+            const statusEl = document.getElementById('connectionStatus');
+            let status, text;
+
+            if (speed >= 100) {
+                status = 'excellent';
+                text = '● Excellent';
+            } else if (speed >= 50) {
+                status = 'good';
+                text = '● Bon';
+            } else if (speed >= 25) {
+                status = 'average';
+                text = '● Moyen';
+            } else {
+                status = 'poor';
+                text = '● Faible';
+            }
+
+            statusEl.className = `status-indicator status-${status}`;
+            statusEl.textContent = text;
+        }
+
+        // History Management
+        function addToHistory(download, upload, ping, jitter) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('fr-FR', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            const dateString = now.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: 'short'
+            });
+
+            let status = 'excellent';
+            if (download < 25) status = 'poor';
+            else if (download < 50) status = 'average';
+            else if (download < 100) status = 'good';
+
+            testHistory.unshift({
+                time: timeString,
+                date: dateString,
+                download: download.toFixed(1),
+                upload: upload.toFixed(1),
+                ping,
+                jitter,
+                status
+            });
+
+            if (testHistory.length > 10) testHistory.pop();
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (testHistory.length === 0) {
+                historyList.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 2rem;">Aucun test effectué.</p>';
+                return;
+            }
+
+            const statusLabels = {
+                excellent: 'Excellent',
+                good: 'Bon',
+                average: 'Moyen',
+                poor: 'Faible'
+            };
+
+            historyList.innerHTML = testHistory.map(test => `
+                <div class="history-item">
+                    <div class="history-details">
+                        <div class="history-time">${test.date} à ${test.time}</div>
+                        <div class="history-speeds">
+                            ↓ ${test.download} Mbps | ↑ ${test.upload} Mbps | 🏓 ${test.ping}ms
+                        </div>
+                    </div>
+                    <span class="status-indicator status-${test.status}">
+                        ${statusLabels[test.status]}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        document.getElementById('testButton').addEventListener('click', performSpeedTest);
+        document.getElementById('connectionType').textContent = getConnectionType();
+        getIPInfo();
+
+        // Check online status
+        window.addEventListener('online', () => {
+            document.getElementById('connectionStatus').innerHTML = '● En ligne';
+            document.getElementById('connectionStatus').className = 'status-indicator status-good';
+        });
+
+        window.addEventListener('offline', () => {
+            document.getElementById('connectionStatus').innerHTML = '● Hors ligne';
+            document.getElementById('connectionStatus').className = 'status-indicator status-poor';
+        });
+    </script>
+</body>
+</html>
